@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="JournalApp.Views.EntryDetailPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:JournalApp.ViewModels"
+             x:DataType="viewmodel:EntryDetailViewModel"
+             Title="Journal Entry">
+    
+    <Grid RowDefinitions="Auto,*,Auto">
+        
+        <!-- Header -->
+        <Grid Grid.Row="0" 
+              Padding="20,10" 
+              BackgroundColor="#512BD4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <Button Grid.Column="0"
+                    Text="← Back"
+                    Command="{Binding CancelCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    Padding="0"/>
+            
+            <Label Grid.Column="1"
+                   Text="{Binding PageTitle}"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center"/>
+            
+            <Button Grid.Column="2"
+                    Text="Delete"
+                    Command="{Binding DeleteEntryCommand}"
+                    BackgroundColor="Transparent"
+                    TextColor="White"
+                    Padding="0"
+                    IsVisible="{Binding IsEditing}"/>
+        </Grid>
+
+        <!-- Content -->
+        <ScrollView Grid.Row="1" Padding="20">
+            <VerticalStackLayout Spacing="15">
+                
+                <Label Text="Date:" 
+                       FontSize="16" 
+                       FontAttributes="Bold"/>
+                
+                <DatePicker Date="{Binding EntryDate}"
+                            FontSize="16"/>
+                
+                <Label Text="Title:" 
+                       FontSize="16" 
+                       FontAttributes="Bold"
+                       Margin="0,10,0,0"/>
+                
+                <Entry Text="{Binding Title}"
+                       Placeholder="Enter entry title"
+                       FontSize="16"
+                       BackgroundColor="White"/>
+                
+                <Label Text="Content:" 
+                       FontSize="16" 
+                       FontAttributes="Bold"
+                       Margin="0,10,0,0"/>
+                
+                <Editor Text="{Binding Content}"
+                        Placeholder="Write your journal entry here..."
+                        FontSize="16"
+                        BackgroundColor="White"
+                        HeightRequest="300"
+                        AutoSize="TextChanges"/>
+                
+                <Label Text="{Binding ErrorMessage}" 
+                       TextColor="Red" 
+                       FontSize="12"
+                       Margin="0,10,0,0"/>
+                
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Footer with Save Button -->
+        <Grid Grid.Row="2" 
+              Padding="20,10" 
+              BackgroundColor="White"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="10">
+            
+            <Button Grid.Column="0"
+                    Text="Cancel"
+                    Command="{Binding CancelCommand}"
+                    BackgroundColor="LightGray"
+                    TextColor="Black"
+                    CornerRadius="10"
+                    Padding="20,10"/>
+            
+            <Button Grid.Column="1"
+                    Text="Save"
+                    Command="{Binding SaveEntryCommand}"
+                    BackgroundColor="#512BD4"
+                    TextColor="White"
+                    CornerRadius="10"
+                    Padding="20,10"/>
+        </Grid>
+        
+    </Grid>
+</ContentPage>
+

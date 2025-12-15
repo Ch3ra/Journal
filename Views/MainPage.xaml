@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="JournalApp.Views.MainPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:JournalApp.ViewModels"
+             xmlns:model="clr-namespace:JournalApp.Models"
+             x:DataType="viewmodel:MainViewModel"
+             Title="My Journal"
+             x:Name="MainPageView">
+    
+    <Grid RowDefinitions="Auto,*">
+        
+        <!-- Header with New Entry Button -->
+        <Grid Grid.Row="0" 
+              Padding="20,10" 
+              BackgroundColor="#512BD4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <Label Grid.Column="0"
+                   Text="My Journal"
+                   TextColor="White"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"/>
+            
+            <Button Grid.Column="1"
+                    Text="+ New Entry"
+                    Command="{Binding NewEntryCommand}"
+                    Clicked="OnNewEntryButtonClicked"
+                    BackgroundColor="White"
+                    TextColor="#512BD4"
+                    CornerRadius="5"
+                    Padding="15,8"/>
+        </Grid>
+
+        <!-- Journal Entries List -->
+        <RefreshView Grid.Row="1" 
+                     Command="{Binding LoadEntriesCommand}"
+                     IsRefreshing="False">
+            <CollectionView ItemsSource="{Binding Entries}"
+                            SelectionMode="Single"
+                            SelectionChanged="OnEntrySelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:JournalEntry">
+                        <Grid Padding="15,10" Margin="10,5">
+                            <Frame BackgroundColor="White"
+                                   BorderColor="LightGray"
+                                   CornerRadius="10"
+                                   Padding="15"
+                                   HasShadow="True">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                    <Label Grid.Row="0"
+                                           Text="{Binding Title}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="Black"/>
+                                    
+                                    <Label Grid.Row="1"
+                                           Grid.Column="0"
+                                           Text="{Binding EntryDate, StringFormat='{0:MMMM dd, yyyy}'}"
+                                           FontSize="12"
+                                           TextColor="Gray"
+                                           Margin="0,5,0,0"/>
+                                    
+                                    <Label Grid.Row="2"
+                                           Grid.Column="0"
+                                           Text="{Binding Content}"
+                                           FontSize="14"
+                                           TextColor="DarkGray"
+                                           MaxLines="2"
+                                           LineBreakMode="TailTruncation"
+                                           Margin="0,5,0,0"/>
+                                </Grid>
+                            </Frame>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                
+                <CollectionView.EmptyView>
+                    <StackLayout Padding="50" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="No journal entries yet"
+                               FontSize="18"
+                               TextColor="Gray"
+                               HorizontalOptions="Center"/>
+                        <Label Text="Tap '+ New Entry' to create your first entry"
+                               FontSize="14"
+                               TextColor="LightGray"
+                               HorizontalOptions="Center"
+                               Margin="0,10,0,0"/>
+                    </StackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </RefreshView>
+        
+        <!-- Popup Form for New Entry -->
+        <Grid x:Name="PopupOverlay"
+              Grid.RowSpan="2"
+              Grid.Row="0"
+              BackgroundColor="#80000000"
+              IsVisible="{Binding IsPopupVisible}"
+              RowDefinitions="*,Auto,*"
+              ColumnDefinitions="*,Auto,*"
+              ZIndex="1000"
+              InputTransparent="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOverlayTapped"/>
+            </Grid.GestureRecognizers>
+            
+            <Frame Grid.Row="1"
+                   Grid.Column="1"
+                   BackgroundColor="White"
+                   CornerRadius="15"
+                   Padding="0"
+                   VerticalOptions="Center"
+                   HorizontalOptions="Center"
+                   WidthRequest="500"
+                   MaximumWidthRequest="500">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    
+                    <!-- Popup Header -->
+                    <Grid Grid.Row="0" 
+                          Padding="20,15" 
+                          BackgroundColor="#512BD4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <Label Grid.Column="0"
+                               Text="New Journal Entry"
+                               TextColor="White"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"/>
+                        
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                FontSize="18"
+                                BackgroundColor="Transparent"
+                                TextColor="White"
+                                Command="{Binding CancelNewEntryCommand}"
+                                WidthRequest="30"
+                                HeightRequest="30"
+                                Padding="0"/>
+                    </Grid>
+
+                    <!-- Popup Content -->
+                    <ScrollView Grid.Row="1" Padding="20">
+                        <VerticalStackLayout Spacing="15">
+                            
+                            <Label Text="Date:" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"/>
+                            
+                            <DatePicker Date="{Binding NewEntryDate}"
+                                        FontSize="16"/>
+                            
+                            <Label Text="Title:" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   Margin="0,10,0,0"/>
+                            
+                            <Entry Text="{Binding NewEntryTitle}"
+                                   Placeholder="Enter entry title"
+                                   FontSize="16"
+                                   BackgroundColor="White"/>
+                            
+                            <Label Text="Content:" 
+                                   FontSize="16" 
+                                   FontAttributes="Bold"
+                                   Margin="0,10,0,0"/>
+                            
+                            <Editor Text="{Binding NewEntryContent}"
+                                    Placeholder="Write your journal entry here..."
+                                    FontSize="16"
+                                    BackgroundColor="White"
+                                    HeightRequest="200"
+                                    AutoSize="TextChanges"/>
+                            
+                            <Label Text="{Binding ErrorMessage}" 
+                                   TextColor="Red" 
+                                   FontSize="12"
+                                   Margin="0,10,0,0"/>
+                            
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <!-- Popup Footer -->
+                    <Grid Grid.Row="2" 
+                          Padding="20,15" 
+                          BackgroundColor="White"
+                          ColumnDefinitions="*,*"
+                          ColumnSpacing="10">
+                        
+                        <Button Grid.Column="0"
+                                Text="Cancel"
+                                Command="{Binding CancelNewEntryCommand}"
+                                BackgroundColor="LightGray"
+                                TextColor="Black"
+                                CornerRadius="10"
+                                Padding="20,10"/>
+                        
+                        <Button Grid.Column="1"
+                                Text="Save"
+                                Command="{Binding SaveNewEntryCommand}"
+                                BackgroundColor="#512BD4"
+                                TextColor="White"
+                                CornerRadius="10"
+                                Padding="20,10"/>
+                    </Grid>
+                    
+                </Grid>
+            </Frame>
+        </Grid>
+        
+    </Grid>
+</ContentPage>
+
